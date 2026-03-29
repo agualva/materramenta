@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Guia de Vinhos · Açores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0d0b;
+    --surface: #1a1713;
+    --card: #201d18;
+    --accent: #c9a96e;
+    --accent2: #8b5e3c;
+    --text: #f0ead8;
+    --muted: #8a8070;
+    --divider: #2e2922;
+    --white: #f9f4e8;
+    --tag-bg: #2a2520;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HOME SCREEN ── */
+  #homeScreen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 48px 20px 40px;
+  }
+  .home-top {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .home-top h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 2.4rem;
+    color: var(--white);
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  .home-top p {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .home-label {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .home-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--divider);
+  }
+  .wine-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .wine-list-item {
+    background: var(--card);
+    border: 1px solid var(--divider);
+    border-radius: 10px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .wine-list-item:active {
+    background: #2a2318;
+    border-color: var(--accent2);
+  }
+  .wli-left {}
+  .wli-tag {
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent2);
+    margin-bottom: 4px;
+  }
+  .wli-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    color: var(--white);
+    line-height: 1.2;
+  }
+  .wli-arrow {
+    color: var(--muted);
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 28px 20px 16px;
+    text-align: center;
+    border-bottom: 1px solid var(--divider);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 1.3rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  header p {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-top: 3px;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    height: 2px;
+    background: var(--divider);
+    margin-top: 12px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.4s ease;
+    border-radius: 2px;
+  }
+  .progress-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── CARD CONTAINER ── */
+  .cards-wrapper {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .card {
+    display: none;
+    padding: 24px 20px 100px;
+    animation: fadeSlide 0.35s ease;
+  }
+  .card.active { display: block; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── VINHO HEADER ── */
+  .wine-label {
+    display: inline-block;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--tag-bg);
+    border: 1px solid var(--accent2);
+    padding: 3px 10px;
+    border-radius: 2px;
+    margin-bottom: 12px;
+  }
+  .wine-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+  .wine-sub {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    margin-bottom: 20px;
+  }
+
+  /* ── QUICK FACTS ── */
+  .quick-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .fact {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--divider);
+  }
+  .fact-label {
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .fact-value {
+    font-size: 1.05rem;
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .fact.highlight {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #201d18, #2a2218);
+    border-color: var(--accent2);
+  }
+  .fact.highlight .fact-value {
+    font-size: 0.85rem;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--white);
+    font-weight: 300;
+  }
+
+  /* ── CASTAS ── */
+  .castas-block {
+    background: var(--card);
+    border-radius: 8px;
+    border: 1px solid var(--divider);
+    padding: 14px;
+    margin-bottom: 20px;
+  }
+  .castas-block h3 {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .casta-item {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .casta-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .casta-nome {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: var(--white);
+    margin-bottom: 3px;
+  }
+  .casta-desc {
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    margin-bottom: 18px;
+  }
+  .section-title {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--divider);
+  }
+  .section-body {
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: #c8bfaf;
+  }
+  .section-body.notas {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    font-style: italic;
+    color: var(--white);
+    line-height: 1.75;
+  }
+
+  /* ── TEMPERATURA BADGE ── */
+  .temp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--tag-bg);
+    border: 1px solid var(--accent2);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.78rem;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  /* ── NAV ── */
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--divider);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px 20px;
+    gap: 12px;
+    z-index: 200;
+  }
+  .nav-btn {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--divider);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    padding: 12px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .nav-btn:active {
+    background: var(--accent2);
+    border-color: var(--accent);
+    color: var(--white);
+  }
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .nav-center {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-align: center;
+    min-width: 50px;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+<div id="homeScreen">
+  <div class="home-top">
+    <h1>Guia de<br>Vinhos</h1>
+    <p>Açores · Feira</p>
+  </div>
+  <div class="home-label">Escolhe um vinho</div>
+  <div class="wine-list">
+    <div class="wine-list-item" onclick="goToWine(0)">
+      <div class="wli-left">
+        <div class="wli-tag">Branco · Biscoitos, Terceira</div>
+        <div class="wli-name">Biscoitos V+A 2024</div>
+      </div>
+      <div class="wli-arrow">›</div>
+    </div>
+    <div class="wine-list-item" onclick="goToWine(1)">
+      <div class="wli-left">
+        <div class="wli-tag">Branco · Biscoitos, Terceira</div>
+        <div class="wli-name">Biscoitos V 2024</div>
+      </div>
+      <div class="wli-arrow">›</div>
+    </div>
+    <div class="wine-list-item" onclick="goToWine(2)">
+      <div class="wli-left">
+        <div class="wli-tag">Branco · Graciosa</div>
+        <div class="wli-name">Graciosa V+A 2024</div>
+      </div>
+      <div class="wli-arrow">›</div>
+    </div>
+    <div class="wine-list-item" onclick="goToWine(3)">
+      <div class="wli-left">
+        <div class="wli-tag">Branco · Pico</div>
+        <div class="wli-name">Pico V+A 2023</div>
+      </div>
+      <div class="wli-arrow">›</div>
+    </div>
+    <div class="wine-list-item" onclick="goToWine(4)">
+      <div class="wli-left">
+        <div class="wli-tag">Branco · Pico</div>
+        <div class="wli-name">Pico V 2024</div>
+      </div>
+      <div class="wli-arrow">›</div>
+    </div>
+    <div class="wine-list-item" onclick="goToWine(5)">
+      <div class="wli-left">
+        <div class="wli-tag">Rosé · Pico</div>
+        <div class="wli-name">Açores Rosé 2024</div>
+      </div>
+      <div class="wli-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL VIEW -->
+<div id="detailView" style="display:none">
+<header>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+    <button onclick="showHome()" style="background:none;border:none;color:var(--accent);font-family:'DM Sans',sans-serif;font-size:0.75rem;letter-spacing:0.05em;cursor:pointer;padding:0;">← Lista</button>
+    <span style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:1.1rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);">Guia de Vinhos</span>
+    <span style="width:48px;"></span>
+  </div>
+  <p>Açores · Feira</p>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-label" id="progressLabel"></div>
+</header>
+
+<div class="cards-wrapper" id="cardsWrapper">
+
+  <!-- VINHO 1 -->
+  <div class="card active" data-index="0">
+    <div class="wine-label">Branco · Biscoitos, Terceira</div>
+    <div class="wine-name">Materrâmena D.O Biscoitos V+A 2024</div>
+    <div class="wine-sub">Biscoitos, Terceira, Açores · 2024</div>
+
+    <div class="temp-badge">🌡 Servir entre 8–10 °C</div>
+
+    <div class="quick-facts">
+      <div class="fact">
+        <div class="fact-label">Álcool</div>
+        <div class="fact-value">12% vol.</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Acidez Total</div>
+        <div class="fact-value">6,9 g/l</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Valor Nutricional</div>
+        <div class="fact-value">70 Kcal</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Guarda</div>
+        <div class="fact-value">15 anos</div>
+      </div>
+      <div class="fact highlight">
+        <div class="fact-label">Acompanhamento rápido</div>
+        <div class="fact-value">Mariscos, ostras, lapas, ceviches, queijos frescos e vegetais</div>
+      </div>
+    </div>
+
+    <div class="castas-block">
+      <h3>Castas</h3>
+      <div class="casta-item">
+        <div class="casta-nome">Arinto dos Açores</div>
+        <div class="casta-desc">Casta branca típica dos Açores. Alta acidez, fresca e muito mineral. Sabores: citrinos, salinidade e notas vulcânicas. Ideal para quem gosta de vinhos leves e refrescantes.</div>
+      </div>
+      <div class="casta-item">
+        <div class="casta-nome">Verdelho</div>
+        <div class="casta-desc">Casta branca tradicional da Madeira e dos Açores. Boa acidez, mais suave que o Arinto. Sabores: fruta tropical, citrinos e mel. Pode ser seco ou ligeiramente doce.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Terroir</div>
+      <div class="section-body">Solo vulcânico rico em minerais, forte influência do mar. Exposição ideal à brisa atlântica e ao sol moderado da Terceira. Mineralidade única e carácter atlântico.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Clima</div>
+      <div class="section-body">Temperado oceânico, boa amplitude térmica. Verões frescos e invernos amenos. Humidade constante do Atlântico contribui para a acidez e a complexidade.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Notas de Prova</div>
+      <div class="section-body notas">Perfil atlântico com aroma vibrante e mineralidade intensa. Nuances cítrinas subtis, acompanhadas de aromas delicados de salicórnia. Boca leve, sustentada por notas salinas e de iodo. Final tenso, puro e profundamente mineral, fiel à origem basáltica dos Biscoitos.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Sugestões de Acompanhamento</div>
+      <div class="section-body">Mariscos ao natural, ostras, lapas e ceviches. Peixes grelhados de perfil delicado. Salinidade e leveza harmoniosa com pratos de vegetais frescos e queijos de pasta mole pouco intensos.</div>
+    </div>
+  </div>
+
+  <!-- VINHO 2 -->
+  <div class="card" data-index="1">
+    <div class="wine-label">Branco · Biscoitos, Terceira</div>
+    <div class="wine-name">Materrâmena D.O Biscoitos V 2024</div>
+    <div class="wine-sub">Biscoitos, Terceira, Açores · 2024</div>
+
+    <div class="temp-badge">🌡 Servir entre 10–12 °C</div>
+
+    <div class="quick-facts">
+      <div class="fact">
+        <div class="fact-label">Álcool</div>
+        <div class="fact-value">12,5% vol.</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Acidez Total</div>
+        <div class="fact-value">6 g/l</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Valor Nutricional</div>
+        <div class="fact-value">72 Kcal</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Guarda</div>
+        <div class="fact-value">15 anos</div>
+      </div>
+      <div class="fact highlight">
+        <div class="fact-label">Acompanhamento rápido</div>
+        <div class="fact-value">Bacalhau, risoto de mar, gastronomia açoriana, lapas grelhadas e caldeiradas leves</div>
+      </div>
+    </div>
+
+    <div class="castas-block">
+      <h3>Casta</h3>
+      <div class="casta-item">
+        <div class="casta-nome">Verdelho</div>
+        <div class="casta-desc">Casta branca tradicional da Madeira e dos Açores. Boa acidez, mais suave que o Arinto. Sabores: fruta tropical, citrinos e mel. Pode ser seco ou ligeiramente doce.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Terroir</div>
+      <div class="section-body">Solo vulcânico rico em minerais, forte influência do mar. Mineralidade única e carácter atlântico conferidos pela exposição à brisa da ilha Terceira.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Clima</div>
+      <div class="section-body">Temperado oceânico, boa amplitude térmica. A constante humidade do Atlântico e as neblinas contribuem para vinhos frescos e vibrantes, com acidez e complexidade mantidas.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Notas de Prova</div>
+      <div class="section-body notas">Vinho de marcada influência atlântica. Aroma com amplitude e expressividade, notas maduras de citrinos e fruta de caroço subtil. Traço mineral salino elegante. Boca cheia, textura cremosa e acidez moderada que sustenta o conjunto sem o tornar cortante. Final com nuances salinas e minerais, profundo e elegante.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Sugestões de Acompanhamento</div>
+      <div class="section-body">Estrutura e amplitude permitem harmonizações ricas: polvo assado, mariscos cozinhados, pratos de bacalhau, risoto de mar e gastronomia açoriana mais densa, incluindo lapas grelhadas ou caldeiradas leves.</div>
+    </div>
+  </div>
+
+  <!-- VINHO 3 -->
+  <div class="card" data-index="2">
+    <div class="wine-label">Branco · Graciosa</div>
+    <div class="wine-name">Materrâmena D.O Graciosa V+A 2024</div>
+    <div class="wine-sub">Graciosa, Açores · 2024</div>
+
+    <div class="temp-badge">🌡 Servir entre 10–12 °C</div>
+
+    <div class="quick-facts">
+      <div class="fact">
+        <div class="fact-label">Álcool</div>
+        <div class="fact-value">12,5% vol.</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Acidez Total</div>
+        <div class="fact-value">6,2 g/l</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Valor Nutricional</div>
+        <div class="fact-value">72 Kcal</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Guarda</div>
+        <div class="fact-value">15 anos</div>
+      </div>
+      <div class="fact highlight">
+        <div class="fact-label">Acompanhamento rápido</div>
+        <div class="fact-value">Saladas de prato leve, peixe grelhado com ervas, massas com legumes, carpaccios e queijos frescos</div>
+      </div>
+    </div>
+
+    <div class="castas-block">
+      <h3>Castas</h3>
+      <div class="casta-item">
+        <div class="casta-nome">Arinto dos Açores</div>
+        <div class="casta-desc">Casta branca típica dos Açores. Alta acidez, fresca e muito mineral. Sabores: citrinos, salinidade e notas vulcânicas. Ideal para quem gosta de vinhos leves e refrescantes.</div>
+      </div>
+      <div class="casta-item">
+        <div class="casta-nome">Verdelho</div>
+        <div class="casta-desc">Casta branca tradicional da Madeira e dos Açores. Boa acidez, mais suave que o Arinto. Sabores: fruta tropical, citrinos e mel. Pode ser seco ou ligeiramente doce.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Terroir</div>
+      <div class="section-body">Solos vulcânicos de origem basáltica com presença de depósitos argilosos e salários. Clima oceânico temperado com temperaturas amenas e forte influência do vento.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Clima</div>
+      <div class="section-body">A Graciosa é uma das ilhas mais secas dos Açores, o que favorece a concentração de aromas e a expressão mineral. Proximidade do mar confere frescura marcada e tipicidade salina.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Notas de Prova</div>
+      <div class="section-body notas">Muito expressivo aromaticamente, com citrinos maduros, nuances aromáticas secretas e ervas que conferem leveza e perfume. Componente salina integrada, marcada e envolvida pela fruta e pela vegetação característica da ilha. Boca preenchida e equilibrada, textura suave e acidez bem domada. Final equilibrado, perfumado e harmonioso, reflectindo a natureza soalheira e acolhedora da Graciosa.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Sugestões de Acompanhamento</div>
+      <div class="section-body">Adequado a pratos leves e aromáticos: saladas, peixe grelhado com ervas, saladas mornas, massas com legumes e carpaccios delicados. Combina bem com queijos frescos.</div>
+    </div>
+  </div>
+
+  <!-- VINHO 4 -->
+  <div class="card" data-index="3">
+    <div class="wine-label">Branco · Pico</div>
+    <div class="wine-name">Materrâmena D.O Pico V+A 2023</div>
+    <div class="wine-sub">Pico, Açores · 2023</div>
+
+    <div class="temp-badge">🌡 Servir entre 9–11 °C</div>
+
+    <div class="quick-facts">
+      <div class="fact">
+        <div class="fact-label">Álcool</div>
+        <div class="fact-value">12,5% vol.</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Acidez Total</div>
+        <div class="fact-value">6,4 g/l</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Valor Nutricional</div>
+        <div class="fact-value">73 Kcal</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Guarda</div>
+        <div class="fact-value">15 anos</div>
+      </div>
+      <div class="fact highlight">
+        <div class="fact-label">Acompanhamento rápido</div>
+        <div class="fact-value">Mariscos ao natural, lapas, peixe fresco grelhado, sushi, ceviches</div>
+      </div>
+    </div>
+
+    <div class="castas-block">
+      <h3>Castas</h3>
+      <div class="casta-item">
+        <div class="casta-nome">Arinto dos Açores</div>
+        <div class="casta-desc">Casta branca típica dos Açores. Alta acidez, fresca e muito mineral. Sabores: citrinos, salinidade e notas vulcânicas. Ideal para quem gosta de vinhos leves e refrescantes.</div>
+      </div>
+      <div class="casta-item">
+        <div class="casta-nome">Verdelho</div>
+        <div class="casta-desc">Casta branca tradicional da Madeira e dos Açores. Boa acidez, mais suave que o Arinto. Sabores: fruta tropical, citrinos e mel. Pode ser seco ou ligeiramente doce.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Terroir</div>
+      <div class="section-body">Solos vulcânicos de origem basáltica com depósitos de lava que conferem uma mineralidade única. A tipicidade do terroir é bem presente, com experiência sensorial de terra e mar.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Clima</div>
+      <div class="section-body">Influenciado pelo Atlântico e pela corrente quente do Golfo. Humidade elevada, precipitação uma característica marcante nos meses de inverno. Boa amplitude térmica entre dia e noite, neblina frequente contribui para a acidez vibrante.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Notas de Prova</div>
+      <div class="section-body notas">Perfil atlântico intenso e profundamente marcado pela origem. Aroma com combinação de citrinos vibrantes, flores subtis e traço mineral firme, com nuances de citrinos que evocam a proximidade do oceano. Luz abundante confere expressão aromática delicada e bem definida. Boca com salinidade, frescura bem desenhada e textura linear que prolonga o vinho até um final preciso, mineral e luminoso.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Sugestões de Acompanhamento</div>
+      <div class="section-body">A firmeza mineral e a salinidade tornam este vinho ideal para mariscos ao natural, lapas grelhadas, peixe fresco grelhado, pratos com citrinos e ceviches. Também harmoniza bem com sushi e pratos da cozinha asiática de peixe.</div>
+    </div>
+  </div>
+
+  <!-- VINHO 5 -->
+  <div class="card" data-index="4">
+    <div class="wine-label">Branco · Pico</div>
+    <div class="wine-name">Materrâmena D.O Pico V 2024</div>
+    <div class="wine-sub">Pico, Açores · 2024</div>
+
+    <div class="temp-badge">🌡 Servir entre 9–11 °C</div>
+
+    <div class="quick-facts">
+      <div class="fact">
+        <div class="fact-label">Álcool</div>
+        <div class="fact-value">12,5% vol.</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Acidez Total</div>
+        <div class="fact-value">6 g/l</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Valor Nutricional</div>
+        <div class="fact-value">73 Kcal</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Guarda</div>
+        <div class="fact-value">15 anos</div>
+      </div>
+      <div class="fact highlight">
+        <div class="fact-label">Acompanhamento rápido</div>
+        <div class="fact-value">Mariscos e mexilhões cozidos, peixe grelhado bem temperado, sushi e ceviches</div>
+      </div>
+    </div>
+
+    <div class="castas-block">
+      <h3>Casta</h3>
+      <div class="casta-item">
+        <div class="casta-nome">Verdelho</div>
+        <div class="casta-desc">Casta branca tradicional da Madeira e dos Açores. Boa acidez, mais suave que o Arinto. Sabores: fruta tropical, citrinos e mel. Pode ser seco ou ligeiramente doce.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Terroir</div>
+      <div class="section-body">Solo vulcânico da ilha do Pico. A tipicidade do terroir é bem presente, com experiência sensorial de terra e mar. Estrutura mais quente e equilibrada em comparação com outros vinhos da região.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Clima</div>
+      <div class="section-body">Influenciado pelo Atlântico. Humidade elevada, contribui para a acidez vibrante e a tipicidade mineral dos vinhos desta região.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Notas de Prova</div>
+      <div class="section-body notas">No nariz, perfil austero onde predominam as notas minerais, quase como a "rocha" que caracteriza o solo vulcânico da ilha. Na boca, uma verdadeira experiência marítima: o sabor traz a lembrança das ondas do mar, do sal, do salitre e das rochas com mexilhões e mariscos, reflectindo a proximidade do oceano e o terroir único da ilha. Final largo, com textura que se agarra na boca.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Sugestões de Acompanhamento</div>
+      <div class="section-body">Ideal para mariscos, mexilhões ou mariscos cozidos, peixe grelhado bem temperado, sushi e ceviches, onde a frescura e a mineralidade do vinho podem complementar a delicadeza dos sabores.</div>
+    </div>
+  </div>
+
+  <!-- VINHO 6 -->
+  <div class="card" data-index="5">
+    <div class="wine-label">Rosé · Pico</div>
+    <div class="wine-name">Materrâmena I.G Açores Rosé 2024</div>
+    <div class="wine-sub">Pico, Açores · 2024</div>
+
+    <div class="temp-badge">🌡 Servir entre 8–10 °C</div>
+
+    <div class="quick-facts">
+      <div class="fact">
+        <div class="fact-label">Álcool</div>
+        <div class="fact-value">12% vol.</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Acidez Total</div>
+        <div class="fact-value">6,2 g/l</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Valor Nutricional</div>
+        <div class="fact-value">73 Kcal</div>
+      </div>
+      <div class="fact">
+        <div class="fact-label">Guarda</div>
+        <div class="fact-value">6 anos</div>
+      </div>
+      <div class="fact highlight">
+        <div class="fact-label">Acompanhamento rápido</div>
+        <div class="fact-value">Saladas frescas, peixe e marisco, carpaccio, cozinha mediterrânica leve, entradas frias</div>
+      </div>
+    </div>
+
+    <div class="castas-block">
+      <h3>Castas</h3>
+      <div class="casta-item">
+        <div class="casta-nome">Syrah</div>
+        <div class="casta-desc">Casta tinta internacional (também chamada Shiraz). Vinhos encorpados, intensos e escuros. Sabores: frutos pretos, pimenta e especiarias. Geralmente mais forte e com algum teor alcoólico.</div>
+      </div>
+      <div class="casta-item">
+        <div class="casta-nome">Merlot</div>
+        <div class="casta-desc">Casta tinta muito popular. Vinhos macios, suaves e fáceis de beber. Sabores: ameixa, cereja e chocolate. Menos intensa que a Syrah, ideal para iniciantes.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Terroir & Clima</div>
+      <div class="section-body">Solo vulcânico do Pico. Estrutura mais quente e equilibrada, com carácter mediterrânico que complementa as castas tintas internacionais usadas neste rosé.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Notas de Prova</div>
+      <div class="section-body notas">Rosé de perfil marcadamente fino e elegante. Aroma com delicadeza rara, notas suaves de fruta vermelha fresca e um perfume subtil que confere grande leveza. Boca equilibrada, sabor sempre marcado, contido e preciso. Acidez muito fresca e igualmente delicada, sustentando o conjunto com naturalidade e prolongando um final harmonioso, puro e luminoso.</div>
+    </div>
+    <div class="section">
+      <div class="section-title">Sugestões de Acompanhamento</div>
+      <div class="section-body">Saladas frescas, pratos leves de peixe e marisco, ceviche suave, carpaccio de peixe, cozinha mediterrânica simples ou pratos vegetarianos aromáticos. Combina bem com queijos frescos e entradas frias.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn" id="btnPrev" onclick="navigate(-1)" disabled>← Anterior</button>
+  <div class="nav-center" id="navCenter">1 / 6</div>
+  <button class="nav-btn" id="btnNext" onclick="navigate(1)">Seguinte →</button>
+</nav>
+
+</div><!-- /detailView -->
+
+<script>
+  let current = 0;
+  const total = 6;
+  const cards = document.querySelectorAll('.card');
+  const progressFill = document.getElementById('progressFill');
+  const progressLabel = document.getElementById('progressLabel');
+  const navCenter = document.getElementById('navCenter');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const homeScreen = document.getElementById('homeScreen');
+  const detailView = document.getElementById('detailView');
+
+  function showHome() {
+    homeScreen.style.display = 'flex';
+    detailView.style.display = 'none';
+    window.scrollTo({ top: 0 });
+  }
+
+  function goToWine(index) {
+    current = index;
+    homeScreen.style.display = 'none';
+    detailView.style.display = 'block';
+    update();
+  }
+
+  function update() {
+    cards.forEach((c, i) => c.classList.toggle('active', i === current));
+    navCenter.textContent = `${current + 1} / ${total}`;
+    progressFill.style.width = `${((current + 1) / total) * 100}%`;
+    progressLabel.textContent = `Vinho ${current + 1} de ${total}`;
+    btnPrev.disabled = current === 0;
+    btnNext.disabled = current === total - 1;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function navigate(dir) {
+    current = Math.max(0, Math.min(total - 1, current + dir));
+    update();
+  }
+
+  // Swipe support
+  let startX = 0;
+  document.addEventListener('touchstart', e => { startX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    if (detailView.style.display === 'none') return;
+    const diff = startX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+  });
+</script>
+</body>
+</html>
